@@ -5,22 +5,19 @@
 # =================================================================
 
 echo "========================================="
-echo " ZAPISYWANIE KOMPLETNEJ WIZUALIZACJI"
+echo " ZAPISYWANIE KONFIGURACJI WYGLĄDU"
 echo "========================================="
 
-# Ścieżka do Twojego folderu z kosmetyką
 BASE_DIR="$PWD/cosmetic/dotfiles"
 mkdir -p "$BASE_DIR/config"
 mkdir -p "$BASE_DIR/local_share"
 
 echo "1/2 Zgrywanie konfiguracji ustawień (~/.config)..."
-# Rozszerzona lista plików (tapety, kolory, splash screeny, layouty ekranów)
 configs=(
     "autostart"
     "alacritty"
     "btop"
-    "btop-launcher.sh" # <--- DODANE: Twój fizyczny skrypt uruchamiający
-    "autostart"        # <--- DODANE: Folder ze skrótami (KDE czyta go przy starcie)
+    "btop-launcher.sh"
     "fastfetch"
     "fish"
     "kdeglobals"
@@ -44,15 +41,14 @@ for item in "${configs[@]}"; do
 done
 
 echo "2/2 Zgrywanie plików motywów i tapet (~/.local/share)..."
-# Dodano folder 'wallpapers' oraz 'plasma/look-and-feel' dla Splash Screenów
 shares=(
-    "icons"          # Ikony (Pixelitos itp.)
-    "fonts"          # Czcionki
-    "aurorae"        # Obramowania okien
-    "color-schemes"  # Schematy kolorów (Konway itp.)
-    "kwin"           # Skrypty KWin
-    "plasma"         # Motywy pulpitu i Splash Screeny
-    "wallpapers"     # TWOJE TAPETY (teraz ich nie stracisz)
+    "icons"
+    "fonts"
+    "aurorae"
+    "color-schemes"
+    "kwin"
+    "plasma"
+    "wallpapers"
 )
 
 for item in "${shares[@]}"; do
@@ -63,7 +59,6 @@ for item in "${shares[@]}"; do
 done
 
 echo "========================================="
-echo " ZAPIS ZAKOŃCZONY!"
-echo " Teraz Twoje tapety, kolory i splash"
-echo " screeny są bezpieczne w folderze cosmetic."
+echo " ZAPIS ZAKOŃCZONY! Pliki zapisano w:"
+echo " $BASE_DIR"
 echo "========================================="
