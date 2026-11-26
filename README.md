@@ -2,37 +2,50 @@
 
 (Autor: Maciej Bronisz)
 
-A collection of Bash scripts and configuration files for optimizing Linux. The goal is to achieve maximum gaming performance and automate cosmetic settings.
+A Linux performance optimization and desktop automation suite built for **CachyOS (Arch Linux)** and **KDE Plasma**. Combines hardware-tuned system scripts, an automated Wine/Proton gaming wrapper, and repeatable dotfile synchronization for fast workstation setup.
 
-The project was created for the CachyOS distribution tailored to my hardware configuration (AMD, Radeon RX 7600). It can be easily modified for other components.
+Originally tuned for an **Intel CPU + AMD Radeon RX 7600** setup, with modular configuration files that can be adapted to other hardware.
 
-## About the Development Process (AI-Assisted Development)
+> **Tip:** Add a screenshot of your KDE Plasma desktop (with Fastfetch / Alacritty / btop) here.
 
-The system architecture, project logic, and data flow structure were designed in-house. The source code itself was generated, debugged, and optimized using Prompt Engineering techniques and LLM models. The project serves as a practical example of a modern AI-Assisted Development approach, where artificial intelligence acts as an executor for defined engineering objectives.
+## Key Features
 
-## What It Can Do
+* **Dynamic Performance Management:** Switches CPU governors (`performance` / `powersave`), tunes kernel memory parameters (`vm.swappiness`, `vm.max_map_count`), and integrates with `gamemode` and `ananicy-cpp`.
+* **Custom Gaming Wrapper (`lightning-run`):** Drop-in launch wrapper for Steam (`lightning-run %command%`) and standalone Wine titles. Configures DXVK/Proton environment variables on the fly and manages GameMode and MangoHUD overlays.
+* **Desktop Integration for Windows Apps:** Adds KDE context-menu actions to launch `.exe` installers via Wine (including silent install support for GOG/InnoSetup packages).
+* **Automated Provisioning:** Installs required packages, configures `/opt/lightning-os` directory structure, sets up user permissions, and prepares storage mounts in `/etc/fstab`.
+* **Zero-Touch Dotfile Backup & Restore:** Synchronizes KDE Plasma settings, themes, fonts, icons, wallpapers, and terminal configs (`Alacritty`, `fish`, `btop`, `fastfetch`).
 
-* **Performance Management:** Automatic switching of the CPU operating mode (performance/powersave). Memory optimization (swappiness, max_map_count).
-* **Gaming environment:** A custom launch wrapper. It can be used as a parameter in Steam (`lightning-run %command%`). It configures DXVK variables on the fly and manages background processes.
-* **“Windows-like experience”:** Integration with the context menu. Allows you to launch `.exe` installers via Wine directly from the right-click menu. Works with most games.
-* **System automation:** Quick installation of dependencies. Automatic configuration of permissions, the fstab file, and the directory structure in `/opt/`.
-* **Appearance backup:** Quick saving and restoration
+## Optional: Lossless Scaling (LSFG) Integration
 
+The `lightning-run` wrapper supports frame generation via Lossless Scaling. Due to licensing restrictions, proprietary `.dll` files are not distributed in this repository.
 
-## Integration with Lossless Scaling (LSFG)
+To enable LSFG support, place your licensed `Lossless.dll` and `DDraw.dll` files in the repository root **before** running `Setup-Lightning.sh`. The installer copies them to `/opt/lightning-os/` and links them automatically into Wine/Proton prefixes.
 
-The system includes built-in support for frame generation via Lossless Scaling within the `lightning-run` wrapper. Due to licensing restrictions, the `.dll` files are not included in the project.
+## Repository Structure
 
-**How to use it:**
-Simply place your `Lossless.dll` and `DDraw.dll` files in the root folder of the downloaded repository before running the `Setup-Lightning.sh` installer. The installation script will copy them to the system directory (`/opt/`), and the wrapper will automatically integrate them with the games.
+* `Setup-Lightning.sh` – Main provisioning script (packages, Wine prefix, wrappers, environment variables).
+* `Lightning-Core.sh` – Power-profile and kernel memory controller (`start` / `stop`).
+* `Save-Cosmetics.sh` / `Apply-Cosmetics.sh` – Backup and restoration scripts for KDE Plasma dotfiles and assets.
+* `MangoHUD.conf` / `DXVk.conf` – Custom monitoring and graphics translation presets.
+* `User.reg` – Preconfigured Wine registry overrides.
 
-## Main Files
+## Quick Start
 
-* `Setup-Lightning.sh` – system installer and configurator.
-* `Lightning-Core.sh` – script controlling power and performance.
-* `Apply-Cosmetics.sh` / `Save-Cosmetics.sh` – tools for synchronizing the appearance.
-* `MangoHUD.conf` / `DXVk.conf` – my own preset configurations.
+Run the installer as a **regular user** (do not invoke with `sudo` — the script prompts for elevated privileges only where required, preserving user-scope KDE/D-Bus sessions and file ownership):
 
-## Tools and Technologies
+```bash
+git clone https://github.com/SanityOnEdge/<repo-name>.git
+cd <repo-name>
+chmod +x *.sh
+./Setup-Lightning.sh
+```
 
-Bash, Linux (Arch/CachyOS), KDE Plasma, Wine/Proton, DXVK.
+To use the gaming wrapper in Steam, set a game's Launch Options to:
+```text
+lightning-run %command%
+```
+
+## Tech Stack
+
+Bash, Linux (Arch / CachyOS), Systemd, KDE Plasma, Wine / Proton, DXVK, GameMode, MangoHUD.
