@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # =================================================================
-# LIGHTNING-OS V3.7.0 - STABLE (AMD + GameMode + Corsair Fix)
+# LIGHTNING-OS V3.7.0 - STABLE
 # =================================================================
 
 mkdir -p "$HOME/Pulpit" 2>/dev/null || mkdir -p "$HOME/Desktop"
@@ -16,7 +16,7 @@ echo "================================================================="
 
 # 1. STRUKTURA /OPT/
 sudo mkdir -p /opt/lightning-os/shaders
-sudo chown -R $USER:$USER /opt/lightning-os
+sudo chown -R "$USER:$USER" /opt/lightning-os
 
 cp -f ./Lossless.dll /opt/lightning-os/lossless.dll 2>/dev/null
 cp -f ./DDraw.dll /opt/lightning-os/ddraw.dll 2>/dev/null
@@ -24,16 +24,16 @@ cp -f ./Lightning-Core.sh /opt/lightning-os/Lightning-Core.sh 2>/dev/null
 cp -f ./DXVk.conf /opt/lightning-os/dxvk.conf 2>/dev/null
 cp -f ./ikona.png /opt/lightning-os/icon.png 2>/dev/null || true
 
-# 2. INSTALACJA PAKIETÓW (w tym python-evdev dla Corsair)
+# 2. INSTALACJA PAKIETÓW
 sudo pacman -S --noconfirm --needed \
     firefox-developer-edition lsfg-vk steam lact bc cpupower openrgb btop i2c-tools \
     winetricks mangohud lib32-mangohud ntfs-3g ananicy-cpp gamemode lib32-gamemode yad notify-osd freecad python-evdev
 
-# 3. FIX DLA OPENRGB
+# 3. KONFIGURACJA OPENRGB
 sudo openrgb --install-rules
 sudo modprobe i2c-dev i2c-i801
 
-# 4. FIX DLA BTOP
+# 4. AUTOSTART BTOP
 mkdir -p ~/.config/autostart
 cat << 'EOF' > ~/.config/btop-launcher.sh
 #!/bin/bash
@@ -59,21 +59,21 @@ cp -f /opt/lightning-os/dxvk.conf ~/.wine/dxvk.conf 2>/dev/null
 
 WINEPREFIX=~/.wine winetricks -q corefonts d3dx9 d3dx10 d3dx11_43 dotnet48 physx
 for pkg in vcrun2005 vcrun2008 vcrun2010 vcrun2012 vcrun2013 vcrun2015 vcrun2022; do
-    WINEPREFIX=~/.wine winetricks -q --force $pkg
+    WINEPREFIX=~/.wine winetricks -q --force "$pkg"
 done
 WINEPREFIX=~/.wine wineserver -k
 
-# 6. MOUNTOWANIE DYSKU (zabezpieczone)
+# 6. MOUNTOWANIE DYSKU
 echo "Wprowadź UUID dysku RZECZY (zostaw puste, by pominąć):"
 read -r DISK_UUID
 
 if [ -n "$DISK_UUID" ]; then
-    echo "Naprawiam fstab dla UUID: $DISK_UUID..."
+    echo "Konfiguracja fstab dla UUID: $DISK_UUID..."
     sudo sed -i '/RZECZY/d' /etc/fstab
     echo "UUID=$DISK_UUID /mnt/RZECZY ntfs-3g defaults,nofail,big_writes,remove_hiberfile,uid=1000,gid=1000,dmask=002,fmask=113 0 0" | sudo tee -a /etc/fstab
     sudo mkdir -p /mnt/RZECZY
-    sudo umount /dev/disk/by-uuid/$DISK_UUID 2>/dev/null
-    sudo ntfsfix -d /dev/disk/by-uuid/$DISK_UUID
+    sudo umount "/dev/disk/by-uuid/$DISK_UUID" 2>/dev/null
+    sudo ntfsfix -d "/dev/disk/by-uuid/$DISK_UUID"
 fi
 
 # 7. ZMIENNE ŚRODOWISKOWE
@@ -86,15 +86,14 @@ RADV_PERFTEST=gpl,sam
 VKD3D_CONFIG=no_upload_hvv
 EOF'
 
-# 8. LIGHTNING CONTROL 
-cp -f ./lightning-control /tmp/lightning-control 2>/dev/null || true
-if [ -f "/tmp/lightning-control" ]; then
-    sudo mv /tmp/lightning-control /usr/bin/lightning-control
+# 8. LIGHTNING CONTROL
+if [ -f "./lightning-control" ]; then
+    sudo cp -f ./lightning-control /usr/bin/lightning-control
     sudo chmod +x /usr/bin/lightning-control
 fi
 
-# 9. WRAPPER GAMEMODE DLA WINE (Performance / Renice / Services)
-echo "Konfiguracja GameMode dla pełnej wydajności (CPU/IO/Services)..."
+# 9. KONFIGURACJA GAMEMODE
+echo "Konfiguracja GameMode (CPU/IO/Services)..."
 mkdir -p ~/.config/gamemode
 cat <<EOF > ~/.config/gamemode/gamemode.ini
 [general]
@@ -105,13 +104,12 @@ renice=15
 ioprio=0
 
 [custom]
-# Automatyczne czyszczenie RAM i start turbo
 start=sudo sysctl -w vm.drop_caches=3 && echo "LIGHTNING: ON" > /tmp/lightning_status && sudo cpupower frequency-set --governor performance
 end=echo "LIGHTNING: OFF" > /tmp/lightning_status && sudo cpupower frequency-set --governor powersave
 EOF
 sudo systemctl enable ananicy-cpp 2>/dev/null || true
 
-# 10. LIGHTNING RUN WRAPPER (wymusza gamemoderun dla każdego .exe)
+# 10. LIGHTNING RUN WRAPPER
 sudo bash -c 'cat << '\''EOF'\'' > /usr/bin/lightning-run
 #!/bin/bash
 if [ -n "$STEAM_COMPAT_DATA_PATH" ]; then PREFIX_PATH="$STEAM_COMPAT_DATA_PATH/pfx"
@@ -144,15 +142,15 @@ fi
 EOF'
 sudo chmod +x /usr/bin/lightning-run
 
-# 11. MODUŁ KOSMETYCZNY 
+# 11. MODUŁ KOSMETYCZNY
 if [ -f "./Apply-Cosmetics.sh" ]; then
     chmod +x ./Apply-Cosmetics.sh
     ./Apply-Cosmetics.sh
 fi
 
-# 12. INSTALACJA FIXA KLAWIATURY CORSAIR
+# 12. SERWIS DEBOUNCINGU KLAWIATURY CORSAIR
 if [ -f "./corsair-debounce.py" ]; then
-    echo "Instalacja blokady Key Chatter dla Corsair..."
+    echo "Instalacja serwisu debouncingu klawiatury Corsair..."
     sudo cp ./corsair-debounce.py /usr/local/bin/corsair-debounce.py
     sudo cp ./corsair-debounce.service /etc/systemd/system/corsair-debounce.service
     sudo systemctl daemon-reload
