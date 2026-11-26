@@ -1,12 +1,10 @@
 # Lightning-OS
 
-(Autor: Maciej Bronisz)
+(Author: Maciej Bronisz)
 
 A Linux performance optimization and desktop automation suite built for **CachyOS (Arch Linux)** and **KDE Plasma**. Combines hardware-tuned system scripts, an automated Wine/Proton gaming wrapper, and repeatable dotfile synchronization for fast workstation setup.
 
 Originally tuned for an **Intel CPU + AMD Radeon RX 7600** setup, with modular configuration files that can be adapted to other hardware.
-
-> **Tip:** Add a screenshot of your KDE Plasma desktop (with Fastfetch / Alacritty / btop) here.
 
 ## Key Features
 
@@ -36,7 +34,7 @@ Run the installer as a **regular user** (do not invoke with `sudo` — the scrip
 
 ```bash
 git clone https://github.com/SanityOnEdge/<repo-name>.git
-cd <repo-name>
+cd Lightning-OS
 chmod +x *.sh
 ./Setup-Lightning.sh
 ```
