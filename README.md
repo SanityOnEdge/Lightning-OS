@@ -2,7 +2,7 @@
 
 (Author: Maciej Bronisz)
 
-A Linux performance optimization and desktop automation suite built for **CachyOS (Arch Linux)** and **KDE Plasma**. Combines hardware-tuned system scripts, an automated Wine/Proton gaming wrapper, and repeatable dotfile synchronization for fast workstation setup.
+A Linux performance optimization and desktop automation suite built for **CachyOS (Arch Linux)** and **KDE Plasma**. Combines hardware-tuned system scripts, a Wine/Proton gaming wrapper, a custom keyboard debouncing daemon, and repeatable dotfile synchronization for fast workstation setup.
 
 Originally tuned for an **Intel CPU + AMD Radeon RX 7600** setup, with modular configuration files that can be adapted to other hardware.
 
@@ -10,9 +10,9 @@ Originally tuned for an **Intel CPU + AMD Radeon RX 7600** setup, with modular c
 
 * **Dynamic Performance Management:** Switches CPU governors (`performance` / `powersave`), tunes kernel memory parameters (`vm.swappiness`, `vm.max_map_count`), and integrates with `gamemode` and `ananicy-cpp`.
 * **Custom Gaming Wrapper (`lightning-run`):** Drop-in launch wrapper for Steam (`lightning-run %command%`) and standalone Wine titles. Configures DXVK/Proton environment variables on the fly and manages GameMode and MangoHUD overlays.
-* **Desktop Integration for Windows Apps:** Adds KDE context-menu actions to launch `.exe` installers via Wine (including silent install support for GOG/InnoSetup packages).
-* **Automated Provisioning:** Installs required packages, configures `/opt/lightning-os` directory structure, sets up user permissions, and prepares storage mounts in `/etc/fstab`.
-* **Zero-Touch Dotfile Backup & Restore:** Synchronizes KDE Plasma settings, themes, fonts, icons, wallpapers, and terminal configs (`Alacritty`, `fish`, `btop`, `fastfetch`).
+* **Hardware Chatter Filter (`corsair-debounce`):** Lightweight Python (`evdev`/`UInput`) Systemd service that filters mechanical switch key chatter at the input-event level with a 30 ms debounce window.
+* **Automated Provisioning:** Installs required packages, configures `/opt/lightning-os`, sets up Wine prefixes (`winetricks` + registry overrides), configures OpenRGB rules, and prepares storage mounts in `/etc/fstab`.
+* **Dotfile Backup & Restore:** Synchronizes KDE Plasma settings, themes, fonts, icons, wallpapers, and terminal configs (`Alacritty`, `fish`, `btop`, `fastfetch`).
 
 ## Optional: Lossless Scaling (LSFG) Integration
 
@@ -22,9 +22,10 @@ To enable LSFG support, place your licensed `Lossless.dll` and `DDraw.dll` files
 
 ## Repository Structure
 
-* `Setup-Lightning.sh` – Main provisioning script (packages, Wine prefix, wrappers, environment variables).
+* `Setup-Lightning.sh` – Main provisioning script (packages, Wine prefix, wrappers, environment variables, services).
 * `Lightning-Core.sh` – Power-profile and kernel memory controller (`start` / `stop`).
 * `Save-Cosmetics.sh` / `Apply-Cosmetics.sh` – Backup and restoration scripts for KDE Plasma dotfiles and assets.
+* `corsair-debounce.py` / `corsair-debounce.service` – Input debouncing script and Systemd unit for mechanical keyboards.
 * `MangoHUD.conf` / `DXVk.conf` – Custom monitoring and graphics translation presets.
 * `User.reg` – Preconfigured Wine registry overrides.
 
@@ -33,7 +34,7 @@ To enable LSFG support, place your licensed `Lossless.dll` and `DDraw.dll` files
 Run the installer as a **regular user** (do not invoke with `sudo` — the script prompts for elevated privileges only where required, preserving user-scope KDE/D-Bus sessions and file ownership):
 
 ```bash
-git clone https://github.com/SanityOnEdge/<repo-name>.git
+git clone [https://github.com/SanityOnEdge/Lightning-OS.git](https://github.com/SanityOnEdge/Lightning-OS.git)
 cd Lightning-OS
 chmod +x *.sh
 ./Setup-Lightning.sh
@@ -46,4 +47,4 @@ lightning-run %command%
 
 ## Tech Stack
 
-Bash, Linux (Arch / CachyOS), Systemd, KDE Plasma, Wine / Proton, DXVK, GameMode, MangoHUD.
+Bash, Python (`evdev`), Linux (Arch / CachyOS), Systemd, KDE Plasma, Wine / Proton, DXVK, GameMode, MangoHUD.
