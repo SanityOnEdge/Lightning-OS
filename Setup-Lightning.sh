@@ -86,7 +86,7 @@ RADV_PERFTEST=gpl,sam
 VKD3D_CONFIG=no_upload_hvv
 EOF'
 
-# 8. LIGHTNING CONTROL (Ominięto długi blok z powiadomieniami dla skrócenia kodu tutaj - używa Twojego oryginalnego z v3.6.9)
+# 8. LIGHTNING CONTROL 
 cp -f ./lightning-control /tmp/lightning-control 2>/dev/null || true
 if [ -f "/tmp/lightning-control" ]; then
     sudo mv /tmp/lightning-control /usr/bin/lightning-control
@@ -94,7 +94,6 @@ if [ -f "/tmp/lightning-control" ]; then
 fi
 
 # 9. WRAPPER GAMEMODE DLA WINE (Performance / Renice / Services)
-# To rozwiązuje problem braku mitygacji w locie!
 echo "Konfiguracja GameMode dla pełnej wydajności (CPU/IO/Services)..."
 mkdir -p ~/.config/gamemode
 cat <<EOF > ~/.config/gamemode/gamemode.ini
@@ -133,7 +132,6 @@ export PROTON_USE_FSYNC=1
 export PROTON_USE_ESYNC=1
 export WINEDLLOVERRIDES="ddraw=n,b;lossless=n,b"
 
-# Wymuś GameMode dla WINE! Zmienia governory i priorytety automatycznie.
 if [ "$LS_MULTIPLIER" == "2" ]; then
     export VK_INSTANCE_LAYERS=VK_LAYER_LS_frame_generation
     export LS_DLL_PATH="/opt/lightning-os/lossless.dll"
@@ -146,7 +144,7 @@ fi
 EOF'
 sudo chmod +x /usr/bin/lightning-run
 
-# 11. MODUŁ KOSMETYCZNY (Odpalany poprawnie, jako użytkownik!)
+# 11. MODUŁ KOSMETYCZNY 
 if [ -f "./Apply-Cosmetics.sh" ]; then
     chmod +x ./Apply-Cosmetics.sh
     ./Apply-Cosmetics.sh
