@@ -86,13 +86,7 @@ RADV_PERFTEST=gpl,sam
 VKD3D_CONFIG=no_upload_hvv
 EOF'
 
-# 8. LIGHTNING CONTROL
-if [ -f "./lightning-control" ]; then
-    sudo cp -f ./lightning-control /usr/bin/lightning-control
-    sudo chmod +x /usr/bin/lightning-control
-fi
-
-# 9. KONFIGURACJA GAMEMODE
+# 8. KONFIGURACJA GAMEMODE
 echo "Konfiguracja GameMode (CPU/IO/Services)..."
 mkdir -p ~/.config/gamemode
 cat <<EOF > ~/.config/gamemode/gamemode.ini
@@ -109,7 +103,7 @@ end=echo "LIGHTNING: OFF" > /tmp/lightning_status && sudo cpupower frequency-set
 EOF
 sudo systemctl enable ananicy-cpp 2>/dev/null || true
 
-# 10. LIGHTNING RUN WRAPPER
+# 9. LIGHTNING RUN WRAPPER
 sudo bash -c 'cat << '\''EOF'\'' > /usr/bin/lightning-run
 #!/bin/bash
 if [ -n "$STEAM_COMPAT_DATA_PATH" ]; then PREFIX_PATH="$STEAM_COMPAT_DATA_PATH/pfx"
@@ -142,13 +136,13 @@ fi
 EOF'
 sudo chmod +x /usr/bin/lightning-run
 
-# 11. MODUŁ KOSMETYCZNY
+# 10. MODUŁ KOSMETYCZNY
 if [ -f "./Apply-Cosmetics.sh" ]; then
     chmod +x ./Apply-Cosmetics.sh
     ./Apply-Cosmetics.sh
 fi
 
-# 12. SERWIS DEBOUNCINGU KLAWIATURY CORSAIR
+# 11. SERWIS DEBOUNCINGU KLAWIATURY CORSAIR
 if [ -f "./corsair-debounce.py" ]; then
     echo "Instalacja serwisu debouncingu klawiatury Corsair..."
     sudo cp ./corsair-debounce.py /usr/local/bin/corsair-debounce.py
